@@ -7,7 +7,7 @@ import 'package:dating/dating.dart';
 // Helpers
 // ---------------------------------------------------------------------------
 
-String _dbPath() => "/database";
+String _dbPath() => "./database";
 
 /// Returns an empty list instead of throwing when [key] does not exist
 /// (or the underlying read fails) on [object].
