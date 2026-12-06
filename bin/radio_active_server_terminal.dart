@@ -84,14 +84,7 @@ void main(List<String> arguments) async {
           return await deleteContest(password: arguments["password"], uuid: arguments["uuid"]);
         },
         //Radio Operator Functions----------------------------------------
-        //Import Cabrillo or ADIF files
-        "importFiles":(arguments) async {
-          return await importFiles(
-            contestUUID: arguments["contestUUID"],
-            callSign: arguments["callSign"], 
-            fileString: arguments["fileString"],
-          );
-        },
+        
         //Create entry
         "createEntry":(arguments) async {
           return await createEntry(

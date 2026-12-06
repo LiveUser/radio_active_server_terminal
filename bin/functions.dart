@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:objective_db/objective_db.dart';
-import 'package:ham_contest_parser/ham_contest_parser.dart';
 import 'package:dating/dating.dart';
 
 // ---------------------------------------------------------------------------
@@ -276,85 +275,6 @@ Future<List<Map<String, dynamic>>> getUserEntries({
     return [];
   } catch (_) {
     return [];
-  }
-}
-
-Future<String> importFiles({
-  required String contestUUID,
-  required String callSign,
-  required String fileString,
-}) async {
-  final DbObject contest = DbObject(
-    uuid: contestUUID,
-    dbPath: _dbPath(),
-    cipherKeys: null,
-  );
-  await _assertSubmissionOpen(contest);
-
-  final List<Map<String, dynamic>> entries = [];
-  final List<HamContestEntry> parsedEntries = parseAdif(fileString);
-  parsedEntries.addAll(parseCabrillo(fileString));
-
-  final List<Map<String, dynamic>> storedEntries =
-      await getUserEntries(contestUUID: contestUUID, callSign: callSign);
-
-  for (final HamContestEntry newEntry in parsedEntries) {
-    final Map<String, dynamic>? validated = _tryValidateParsedEntry(newEntry);
-    if (validated == null) continue;
-
-    bool duplicate = false;
-    for (final Map<String, dynamic> storedEntry in storedEntries) {
-      if (storedEntry["callSign"] == validated["callSign"]) {
-        duplicate = true;
-        break;
-      }
-    }
-    if (!duplicate) {
-      entries.add(validated);
-    }
-  }
-
-  if (entries.isEmpty) {
-    return "No new entries to add";
-  }
-
-  final List<DbObject> contestants =
-      _selectMultipleOrEmpty(contest, "contestants");
-  DbObject? existingContestant;
-  for (final DbObject contestant in contestants) {
-    if (contestant.view()["callSign"] == callSign) {
-      existingContestant = contestant;
-      break;
-    }
-  }
-
-  if (existingContestant != null) {
-    existingContestant.insert(key: "entries", value: entries);
-  } else {
-    contest.insert(
-      key: "contestants",
-      value: [
-        {
-          "callSign": callSign,
-          "entries": entries,
-        }
-      ],
-    );
-  }
-  return "Entries added";
-}
-
-Map<String, dynamic>? _tryValidateParsedEntry(HamContestEntry e) {
-  try {
-    return {
-      "callSign": e.callSign,
-      "dateTime": e.dateTime.toString(),
-      "band": e.band,
-      "mode": e.mode,
-      "frequency": e.frequency,
-    };
-  } catch (_) {
-    return null;
   }
 }
 

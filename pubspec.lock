@@ -193,14 +193,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.6+27"
-  ham_contest_parser:
-    dependency: "direct main"
-    description:
-      name: ham_contest_parser
-      sha256: ba4ced681949cbddcc2a3b1c1b50757fc78928989b57a7a8a747fd548955a384
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.1"
   http_multi_server:
     dependency: transitive
     description:
